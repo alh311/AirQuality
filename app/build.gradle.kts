@@ -67,6 +67,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
+    // Jetpack Navigation
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.kotlinx.serialization.json)
+
     // Compose Nav Destinations
     implementation(libs.compose.destinations.core)
     ksp(libs.compose.destinations.ksp)
