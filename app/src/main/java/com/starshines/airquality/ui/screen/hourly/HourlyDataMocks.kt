@@ -3,6 +3,7 @@ package com.starshines.airquality.ui.screen.hourly
 import com.starshines.airquality.domain.model.AirQualityInstant
 import com.starshines.airquality.domain.model.AirQualityValue
 import com.starshines.airquality.domain.model.HourlyData
+import com.starshines.airquality.domain.model.Location
 import java.time.LocalDateTime
 import kotlin.random.Random
 
@@ -16,11 +17,11 @@ object HourlyDataMocks {
         ozone = AirQualityValue(measurement = 0f, aqi = 0),
     )
 
-    fun getHourlyDataFor(city: String, state: String, zipcode: String): HourlyData {
+    fun getHourlyDataFor(location: Location): HourlyData {
 
-        val mockInstants= mutableListOf<AirQualityInstant>()
+        val mockInstants = mutableListOf<AirQualityInstant>()
 
-        for (i in 0..23) {
+        repeat (24) {
             mockInstants.add(
                 mockInstant.copy(
                     totalAqi = Random.nextInt(350)
@@ -29,9 +30,7 @@ object HourlyDataMocks {
         }
 
         return HourlyData(
-            city = city,
-            state = state,
-            zipcode = zipcode,
+            location = location,
             data = mockInstants,
         )
     }

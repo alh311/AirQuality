@@ -1,6 +1,7 @@
 package com.starshines.airquality.ui.screen.hourly
 
 import android.content.res.Configuration
+import android.util.StateSet
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,10 +11,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.starshines.airquality.domain.model.HourlyData
+import com.starshines.airquality.domain.model.Location
 import com.starshines.airquality.ui.screen.hourly.composable.LocationAqRow
 import com.starshines.airquality.ui.theme.AirQualityTheme
 import kotlinx.serialization.Serializable
@@ -25,22 +30,14 @@ object HourlyRoute
 @Composable
 //@Destination<RootGraph>(start = true)
 fun HourlyScreen(
+    viewModel: HourlyViewModel = hiltViewModel(),
 //    navigator: DestinationsNavigator,
 ) {
 
+    val state by viewModel.state.collectAsState()
+
     Content(
-        locations = listOf(
-            HourlyDataMocks.getHourlyDataFor(
-                city = "San Francisco",
-                state = "CA",
-                zipcode = "94102",
-            ),
-            HourlyDataMocks.getHourlyDataFor(
-                city = "Denver",
-                state = "CO",
-                zipcode = "80237",
-            )
-        ),
+        state = state,
         onLocationClick = { },
         onAddClick = { },
     )
@@ -49,8 +46,8 @@ fun HourlyScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Content(
-    locations: List<HourlyData>,
-    onLocationClick: (HourlyData) -> Unit,
+    state: HourlyState,
+    onLocationClick: (Location) -> Unit,
     onAddClick: () -> Unit,
 ) {
     Scaffold(
@@ -71,10 +68,13 @@ private fun Content(
                 HorizontalDivider(modifier = Modifier.padding(bottom = 0.dp))
             }
 
-            items(count = locations.size) { index ->
-                val location = locations[index]
+            items(count = state.locations.size) { index ->
+                val location = state.locations[index]
+                val hourlyData = state.hourlyData.firstOrNull { it.location == location }
+
                 LocationAqRow(
-                    hourlyData = location,
+                    location = location,
+                    hourlyData = hourlyData,
                     modifier = Modifier
                         .clickable {
                             onLocationClick(location)
@@ -91,20 +91,33 @@ private fun Content(
 @Preview(showBackground = true, showSystemUi = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ContentPreview() {
+    val locations = listOf(
+        Location(
+            city = "San Francisco",
+            state = "CA",
+            zipcode = "94102",
+            latitude = 37.7749,
+            longitude = -122.4194,
+        ),
+        Location(
+            city = "Denver",
+            state = "CO",
+            zipcode = "80237",
+            latitude = 39.7392,
+            longitude = -104.9903,
+        )
+    )
+    
+    val state = HourlyState(
+locations = locations,
+        hourlyData = listOf(
+            HourlyDataMocks.getHourlyDataFor(locations[0]),
+            HourlyDataMocks.getHourlyDataFor(locations[1])
+        ),
+    )
     AirQualityTheme {
         Content(
-            locations = listOf(
-                HourlyDataMocks.getHourlyDataFor(
-                    city = "San Francisco",
-                    state = "CA",
-                    zipcode = "94102",
-                ),
-                HourlyDataMocks.getHourlyDataFor(
-                    city = "Denver",
-                    state = "CO",
-                    zipcode = "80237",
-                )
-            ),
+            state = state,
             onLocationClick = { },
             onAddClick = { },
         )

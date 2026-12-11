@@ -1,12 +1,16 @@
 package com.starshines.airquality.ui.screen.hourly.composable
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -14,6 +18,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.starshines.airquality.domain.model.HourlyData
+import com.starshines.airquality.domain.model.Location
 import com.starshines.airquality.ui.composable.AqiColorBox
 import com.starshines.airquality.ui.screen.hourly.HourlyDataMocks
 import com.starshines.airquality.ui.theme.AirQualityTheme
@@ -21,19 +26,31 @@ import java.time.LocalDateTime
 
 @Composable
 fun LocationAqRow(
-    hourlyData: HourlyData,
+    location: Location,
+    hourlyData: HourlyData?,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
     ) {
         Text(
-            text = "${hourlyData.city}, ${hourlyData.state} (${hourlyData.zipcode})",
+            text = "${location.city}, ${location.state} (${location.zipcode})",
             style = MaterialTheme.typography.titleLarge
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
+
+        if (hourlyData == null) {
+            LinearProgressIndicator(
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 16.dp)
+                    .height(8.dp)
+            )
+            return
+        }
 
         Timeline()
 
@@ -51,7 +68,6 @@ fun LocationAqRow(
                         .weight(1f)
                 )
             }
-
         }
     }
 }
@@ -106,13 +122,41 @@ private fun Timeline() {
 @Preview(showBackground = true)
 @Composable
 private fun LocationAqRowPreview() {
+    val location = Location(
+        city = "City",
+        state = "State",
+        zipcode = "00000",
+        latitude = 0.0,
+        longitude = 0.0,
+    )
+
     AirQualityTheme {
         LocationAqRow(
-            hourlyData = HourlyDataMocks.getHourlyDataFor(
-                city = "City",
-                state = "State",
-                zipcode = "00000",
-            )
+            location = location,
+            hourlyData = HourlyDataMocks.getHourlyDataFor(location = location),
+            modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun LocationAqRowLoadingPreview() {
+    val location = Location(
+        city = "City",
+        state = "State",
+        zipcode = "00000",
+        latitude = 0.0,
+        longitude = 0.0,
+    )
+
+    AirQualityTheme {
+        Surface {
+            LocationAqRow(
+                location = location,
+                hourlyData = null,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }

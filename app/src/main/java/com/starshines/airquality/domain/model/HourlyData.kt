@@ -3,9 +3,7 @@ package com.starshines.airquality.domain.model
 import java.time.LocalDateTime
 
 data class HourlyData(
-    val city: String,
-    val state: String,
-    val zipcode: String,
+    val location: Location,
     val data: List<AirQualityInstant>,
 )
 

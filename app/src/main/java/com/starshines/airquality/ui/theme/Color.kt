@@ -13,10 +13,10 @@ val Pink40 = Color(0xFF7D5260)
 // AQI Colors
 val aqiGood = Color.Green
 val aqiModerate = Color.Yellow
-val aqiUnhealthyForSensitive =Color(red = 255, green = 165, blue = 0)
-    val aqiUnhealthyAll = Color.Red
-        val aqiVeryUnhealthy = Color(red = 143, green = 0, blue = 255)
-            val aqiHazardous = Color.Magenta
+val aqiUnhealthyForSensitive = Color(red = 255, green = 165, blue = 0)
+val aqiUnhealthyAll = Color.Red
+val aqiVeryUnhealthy = Color(red = 143, green = 0, blue = 255)
+val aqiHazardous = Color.Magenta
 
 val primaryLight = Color(
     0xFF006A6B
