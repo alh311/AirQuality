@@ -3,18 +3,18 @@ package com.starshines.airquality.ui.screen.hourly
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.starshines.airquality.domain.model.Location
+import com.starshines.airquality.domain.repository.AirQualityRepository
+import com.starshines.airquality.domain.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class HourlyViewModel @Inject constructor(
-
+    airQualityRepository: AirQualityRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HourlyState())
@@ -45,27 +45,23 @@ class HourlyViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            // TODO: make network calls for each location to get hourly data
-            // Simulate network call
-            delay(2000.milliseconds)
 
-            // First network call returns data
-            _state.update {
-                it.copy(
-                    hourlyData = listOf(
-                        HourlyDataMocks.getHourlyDataFor(location = locations[1]),
-                    )
-                )
-            }
+            locations.forEach { location ->
+                launch {
+                    when (val response =
+                        airQualityRepository.getTwelveHourAqi(location = location)) {
+                        is Resource.Success -> {
+                            _state.update { currentState ->
+                                val updatedList =
+                                    currentState.hourlyData.filterNot { it.location == location } + response.data
+                                currentState.copy(hourlyData = updatedList)
+                            }
+                        }
 
-            // Second call is taking longer
-            delay(2000.milliseconds)
-
-            // Second simulated call finishes
-            _state.update {
-                it.copy(
-                    hourlyData = it.hourlyData + HourlyDataMocks.getHourlyDataFor(location = locations[0])
-                )
+                        // TODO: handle error state
+                        else -> Unit
+                    }
+                }
             }
         }
     }
