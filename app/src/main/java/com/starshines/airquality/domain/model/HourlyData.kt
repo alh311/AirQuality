@@ -12,11 +12,11 @@ data class AirQualityInstant(
     val totalAqi: Int,
     val pm10: AirQualityValue,
     val pm25: AirQualityValue,
-    val co2: AirQualityValue,
+    val no2: AirQualityValue,
     val ozone: AirQualityValue,
 )
 
 data class AirQualityValue(
-    val measurement: Float,
+//    val measurement: Float,
     val aqi: Int,
 )
