@@ -20,7 +20,7 @@ class AirQualityRepositoryImpl @Inject constructor(
     private val api: AirQualityApi,
 ) : AirQualityRepository {
 
-    private var cachedData: MutableMap<Location, HourlyData?> = mutableMapOf()
+    private var cache: MutableMap<String, CacheValue> = mutableMapOf()
     private val mutex = Mutex()
 
     override suspend fun getTwelveHourAqi(
@@ -30,9 +30,14 @@ class AirQualityRepositoryImpl @Inject constructor(
 
         val now = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS)
         val twelveHoursFromNow = now.plusHours(12)
+        val cachedData = cache[location.cacheKey]
 
         return try {
-            if (forceRefresh || cachedData[location] == null) {
+            if (forceRefresh || cachedData == null || cachedData.hasDateRange(
+                    now,
+                    twelveHoursFromNow
+                )
+            ) {
 
                 val timezone = ZoneId.systemDefault().id
 
@@ -45,13 +50,16 @@ class AirQualityRepositoryImpl @Inject constructor(
                 )
 
                 val hourlyData = response.hourlyData?.toHourlyData(location)
+                val cacheValue = CacheValue(
+                    value = hourlyData,
+                )
 
                 mutex.withLock {
-                    cachedData[location] = hourlyData
+                    cache[location.cacheKey] = cacheValue
                 }
             }
 
-            val data = cachedData[location]
+            val data = cache[location.cacheKey]?.value
             if (data != null) {
                 val filteredData = data.copy(
                     data = data.data.filter { it.dateTime in now..<twelveHoursFromNow }
@@ -67,4 +75,16 @@ class AirQualityRepositoryImpl @Inject constructor(
             )
         }
     }
+}
+
+private val Location.cacheKey: String
+    get() = "${this.latitude}x${this.longitude}"
+
+private data class CacheValue(
+    val value: HourlyData?,
+) {
+    fun hasDateRange(startDate: LocalDateTime, endDate: LocalDateTime) =
+        value != null
+                && startDate >= value.data.first().dateTime
+                && endDate <= value.data.last().dateTime
 }
