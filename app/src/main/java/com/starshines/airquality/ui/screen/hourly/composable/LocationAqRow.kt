@@ -22,7 +22,24 @@ import com.starshines.airquality.domain.model.Location
 import com.starshines.airquality.ui.composable.AqiColorBox
 import com.starshines.airquality.ui.screen.hourly.HourlyDataMocks
 import com.starshines.airquality.ui.theme.AirQualityTheme
+import com.starshines.airquality.ui.theme.aqiGood
+import com.starshines.airquality.ui.theme.aqiHazardous
+import com.starshines.airquality.ui.theme.aqiModerate
+import com.starshines.airquality.ui.theme.aqiUnhealthyAll
+import com.starshines.airquality.ui.theme.aqiUnhealthyForSensitive
+import com.starshines.airquality.ui.theme.aqiVeryUnhealthy
 import java.time.LocalDateTime
+import kotlin.random.Random
+
+
+private val loadingColors = listOf(
+    aqiGood,
+    aqiModerate,
+    aqiUnhealthyForSensitive,
+    aqiUnhealthyAll,
+    aqiVeryUnhealthy,
+    aqiHazardous,
+)
 
 @Composable
 fun LocationAqRow(
@@ -42,8 +59,11 @@ fun LocationAqRow(
 
 
         if (hourlyData == null) {
+            val loadingColor = loadingColors[Random.nextInt(until = loadingColors.size - 1)]
+
             LinearProgressIndicator(
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                color = loadingColor,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 16.dp)
@@ -77,7 +97,9 @@ private fun Timeline() {
     val now = LocalDateTime.now()
     val currentHour = now.hour
     val currentHourString = (((currentHour + 11) % 12) + 1).toString()
+    val threeHourString = (((currentHour + 11 + 3) % 12) + 1).toString()
     val sixHourString = (((currentHour + 11 + 6) % 12) + 1).toString()
+    val nineHourString = (((currentHour + 11 + 9) % 12) + 1).toString()
     val currentMeridiem = if (currentHour < 12) "AM" else "PM"
     val nextMeridiem = if (currentHour < 12) "PM" else "AM"
 
@@ -85,10 +107,10 @@ private fun Timeline() {
         content = {
             val textStyle = MaterialTheme.typography.labelSmall
             Text(text = currentHourString + currentMeridiem, style = textStyle) // 0% (Start)
-            Text(text = sixHourString, style = textStyle)                     // 25% (Center)
-            Text(text = currentHourString + nextMeridiem, style = textStyle)  // 50% (Center)
-            Text(text = sixHourString, style = textStyle)                     // 75% (Center)
-            Text(text = currentHourString, style = textStyle)                 // 100% (End)
+            Text(text = threeHourString, style = textStyle)                     // 25% (Center)
+            Text(text = sixHourString, style = textStyle)                       // 50% (Center)
+            Text(text = nineHourString, style = textStyle)                      // 75% (Center)
+            Text(text = currentHourString + nextMeridiem, style = textStyle)    // 100% (End)
         },
         modifier = Modifier.fillMaxWidth(),
     ) { measurables, constraints ->
