@@ -10,4 +10,9 @@ interface AirQualityRepository {
         location: Location,
         forceRefresh: Boolean = false,
     ): Resource<HourlyData>
+
+    suspend fun getSevenDayAqi(
+        location: Location,
+        forceRefresh: Boolean = false,
+    ): Resource<HourlyData>
 }

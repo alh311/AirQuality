@@ -28,14 +28,49 @@ class AirQualityRepositoryImpl @Inject constructor(
         forceRefresh: Boolean
     ): Resource<HourlyData> {
 
-        val now = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS)
-        val twelveHoursFromNow = now.plusHours(12)
+        // start time using current hour
+        val startTime = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS)
+        // Twelve hours from now minus a minute
+        val endTime = startTime.plusHours(12).minusMinutes(1)
+
+        return getAqi(
+            location = location,
+            startTime = startTime,
+            endTime = endTime,
+            forceRefresh = forceRefresh
+        )
+    }
+
+    override suspend fun getSevenDayAqi(
+        location: Location,
+        forceRefresh: Boolean
+    ): Resource<HourlyData> {
+
+        // The beginning of the current day
+        val startTime = LocalDateTime.now().truncatedTo(ChronoUnit.DAYS)
+        // Seven days from today (subtracting a minute to not go into the eighth day)
+        val endTime = startTime.plusDays(7).minusMinutes(1)
+
+        return getAqi(
+            location = location,
+            startTime = startTime,
+            endTime = endTime,
+            forceRefresh = forceRefresh
+        )
+    }
+
+    private suspend fun getAqi(
+        location: Location,
+        startTime: LocalDateTime,
+        endTime: LocalDateTime,
+        forceRefresh: Boolean,
+    ): Resource<HourlyData> {
         val cachedData = cache[location.cacheKey]
 
         return try {
-            if (forceRefresh || cachedData == null || cachedData.hasDateRange(
-                    now,
-                    twelveHoursFromNow
+            if (forceRefresh || cachedData == null || cachedData.hasTimeRange(
+                    startTime = startTime,
+                    endTime = endTime
                 )
             ) {
 
@@ -45,14 +80,12 @@ class AirQualityRepositoryImpl @Inject constructor(
                     latitude = location.latitude,
                     longitude = location.longitude,
                     timezone = timezone,
-                    startDate = now.format(DateTimeFormatter.ISO_LOCAL_DATE),
-                    endDate = twelveHoursFromNow.format(DateTimeFormatter.ISO_LOCAL_DATE),
+                    startDate = startTime.format(DateTimeFormatter.ISO_LOCAL_DATE),
+                    endDate = endTime.format(DateTimeFormatter.ISO_LOCAL_DATE),
                 )
 
                 val hourlyData = response.hourlyData?.toHourlyData(location)
-                val cacheValue = CacheValue(
-                    value = hourlyData,
-                )
+                val cacheValue = CacheValue(value = hourlyData)
 
                 mutex.withLock {
                     cache[location.cacheKey] = cacheValue
@@ -62,7 +95,7 @@ class AirQualityRepositoryImpl @Inject constructor(
             val data = cache[location.cacheKey]?.value
             if (data != null) {
                 val filteredData = data.copy(
-                    data = data.data.filter { it.dateTime in now..<twelveHoursFromNow }
+                    data = data.data.filter { it.dateTime in startTime..endTime }
                 )
                 Resource.Success(data = filteredData)
             } else {
@@ -83,8 +116,8 @@ private val Location.cacheKey: String
 private data class CacheValue(
     val value: HourlyData?,
 ) {
-    fun hasDateRange(startDate: LocalDateTime, endDate: LocalDateTime) =
+    fun hasTimeRange(startTime: LocalDateTime, endTime: LocalDateTime) =
         value != null
-                && startDate >= value.data.first().dateTime
-                && endDate <= value.data.last().dateTime
+                && startTime >= value.data.first().dateTime
+                && endTime <= value.data.last().dateTime
 }
