@@ -14,13 +14,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HourlyViewModel @Inject constructor(
-    airQualityRepository: AirQualityRepository,
+    private val airQualityRepository: AirQualityRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HourlyState())
     val state = _state.asStateFlow()
 
-    init {
+    fun fetchData() {
         // TODO: Pull saved locations from database
         val locations = listOf(
             Location(

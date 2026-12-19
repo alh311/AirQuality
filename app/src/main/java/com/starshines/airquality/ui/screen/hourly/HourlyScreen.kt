@@ -1,7 +1,6 @@
 package com.starshines.airquality.ui.screen.hourly
 
 import android.content.res.Configuration
-import android.util.StateSet
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,7 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.starshines.airquality.domain.model.HourlyData
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.starshines.airquality.domain.model.Location
 import com.starshines.airquality.ui.screen.hourly.composable.LocationAqRow
 import com.starshines.airquality.ui.theme.AirQualityTheme
@@ -31,14 +31,19 @@ object HourlyRoute
 //@Destination<RootGraph>(start = true)
 fun HourlyScreen(
     viewModel: HourlyViewModel = hiltViewModel(),
+    onLocationClick: (Location) -> Unit,
 //    navigator: DestinationsNavigator,
 ) {
 
     val state by viewModel.state.collectAsState()
 
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.fetchData()
+    }
+
     Content(
         state = state,
-        onLocationClick = { },
+        onLocationClick = onLocationClick,
         onAddClick = { },
     )
 }
@@ -107,9 +112,9 @@ private fun ContentPreview() {
             longitude = -104.9903,
         )
     )
-    
+
     val state = HourlyState(
-locations = locations,
+        locations = locations,
         hourlyData = listOf(
             HourlyDataMocks.getHourlyDataFor(locations[0]),
             HourlyDataMocks.getHourlyDataFor(locations[1])

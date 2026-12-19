@@ -7,6 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.starshines.airquality.ui.screen.daily.DailyRoute
+import com.starshines.airquality.ui.screen.daily.DailyScreen
 import com.starshines.airquality.ui.screen.hourly.HourlyRoute
 import com.starshines.airquality.ui.screen.hourly.HourlyScreen
 import com.starshines.airquality.ui.theme.AirQualityTheme
@@ -26,10 +28,29 @@ class MainActivity : ComponentActivity() {
                     startDestination = HourlyRoute
                 ) {
                     composable<HourlyRoute> {
-                        HourlyScreen()
+                        HourlyScreen(
+                            onLocationClick = { location ->
+                                navController.navigate(
+                                    DailyRoute(
+                                        city = location.city,
+                                        state = location.state,
+                                        zipcode = location.zipcode,
+                                        latitude = location.latitude,
+                                        longitude = location.longitude,
+                                    )
+                                )
+                            }
+                        )
+                    }
+
+                    composable<DailyRoute> {
+                        DailyScreen(
+                            onNavigateBack = {
+                                navController.popBackStack()
+                            }
+                        )
                     }
                 }
-//                DestinationsNavHost(navGraph = NavGraphs.root)
             }
         }
     }
